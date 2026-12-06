@@ -72,4 +72,28 @@ public class AuthController : ControllerBase
 
         return Ok("Logout successful.");
     }
+    [HttpGet("me")]
+public async Task<IActionResult> Me()
+{
+    if (User.Identity?.IsAuthenticated != true)
+    {
+        return Unauthorized();
+    }
+
+    var user = await _userManager.GetUserAsync(User);
+
+    if (user == null)
+    {
+        return Unauthorized();
+    }
+
+    var roles = await _userManager.GetRolesAsync(user);
+
+    return Ok(new
+    {
+        email = user.Email,
+        roles
+    });
+}
+    
 }

@@ -24,6 +24,19 @@ builder.Services
 // Authorization
 builder.Services.AddAuthorization();
 
+// CORS for React frontend
+builder.Services.AddCors(options =>
+{
+    options.AddPolicy("ReactApp", policy =>
+    {
+        policy
+            .WithOrigins("http://localhost:5173")
+            .AllowAnyHeader()
+            .AllowAnyMethod()
+            .AllowCredentials();
+    });
+});
+
 // Existing services
 builder.Services.AddScoped<ProjectService>();
 builder.Services.AddScoped<BlogpostService>();
@@ -40,7 +53,9 @@ app.UseSwaggerUI();
 
 app.UseHttpsRedirection();
 
-// IMPORTANT:
+// Allow React frontend to call the API
+app.UseCors("ReactApp");
+
 // Authentication checks who the user is.
 app.UseAuthentication();
 
