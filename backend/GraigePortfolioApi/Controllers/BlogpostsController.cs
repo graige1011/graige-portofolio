@@ -1,6 +1,7 @@
 using GraigePortfolioApi.DTOs;
 using GraigePortfolioApi.Services;
 using Microsoft.AspNetCore.Mvc;
+using Microsoft.AspNetCore.Authorization;
 
 namespace GraigePortfolioApi.Controllers;
 
@@ -34,6 +35,7 @@ public class BlogpostsController : ControllerBase
         return Ok(blogpost);
     }
 
+    [Authorize(Roles = "Editor,Admin")]
     [HttpPost]
     public async Task<ActionResult<BlogpostDto>> Create(BlogpostCreateDto dto)
     {
@@ -46,6 +48,7 @@ public class BlogpostsController : ControllerBase
         );
     }
 
+    [Authorize(Roles = "Editor,Admin")]
     [HttpPut("{id}")]
     public async Task<IActionResult> Update(int id, BlogpostUpdateDto dto)
     {
@@ -59,6 +62,7 @@ public class BlogpostsController : ControllerBase
         return NoContent();
     }
 
+    [Authorize(Roles = "Editor,Admin")]
     [HttpDelete("{id}")]
     public async Task<IActionResult> Delete(int id)
     {
