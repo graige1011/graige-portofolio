@@ -1,0 +1,36 @@
+services:
+  db:
+    image: mcr.microsoft.com/mssql/server:2022-latest
+    container_name: graige-db
+    environment:
+      ACCEPT_EULA: "Y"
+      MSSQL_SA_PASSWORD: "${MSSQL_SA_PASSWORD}"
+    ports:
+      - "1433:1433"
+    volumes:
+      - graige_sql_data:/var/opt/mssql
+
+  api:
+    build:
+      context: ./backend/graigeportfolioapi
+    container_name: graige-api
+    depends_on:
+      - db
+    environment:
+      ASPNETCORE_ENVIRONMENT: Development
+      ASPNETCORE_URLS: http://+:8080
+      ConnectionStrings__DefaultConnection: "Server=db,1433;Database=GraigePortfolioDb;User Id=sa;Password=${MSSQL_SA_PASSWORD};TrustServerCertificate=True"
+    ports:
+      - "8080:8080"
+
+  frontend:
+    build:
+      context: ./frontend-react
+    container_name: graige-frontend
+    depends_on:
+      - api
+    ports:
+      - "3000:80"
+
+volumes:
+  graige_sql_data:

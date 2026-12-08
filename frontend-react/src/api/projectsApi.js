@@ -1,5 +1,5 @@
 export async function getProjects() {
-  const response = await fetch("http://localhost:5249/api/Projects");
+  const response = await fetch("http://localhost:8080/api/Projects");
 
   if (!response.ok) {
     throw new Error("Projects konden niet worden geladen.");
@@ -10,7 +10,7 @@ export async function getProjects() {
 
 export async function getProject(id) {
   const response = await fetch(
-    `http://localhost:5249/api/Projects/${id}`
+    `http://localhost:8080/api/Projects/${id}`
   );
 
   if (response.status === 404) {
@@ -25,7 +25,7 @@ export async function getProject(id) {
 }
 
 export async function createProject(project) {
-  const response = await fetch("http://localhost:5249/api/Projects", {
+  const response = await fetch("http://localhost:8080/api/Projects", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -50,7 +50,7 @@ export async function createProject(project) {
 }
 export async function updateProject(id, project) {
   const response = await fetch(
-    `http://localhost:5249/api/Projects/${id}`,
+    `http://localhost:8080/api/Projects/${id}`,
     {
       method: "PUT",
       headers: {
@@ -80,7 +80,7 @@ export async function updateProject(id, project) {
 
 export async function deleteProject(id) {
   const response = await fetch(
-    `http://localhost:5249/api/Projects/${id}`,
+    `http://localhost:8080/api/Projects/${id}`,
     {
       method: "DELETE",
       credentials: "include",

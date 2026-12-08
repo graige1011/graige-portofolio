@@ -1,5 +1,5 @@
 export async function getBlogposts() {
-  const response = await fetch("http://localhost:5249/api/Blogposts");
+  const response = await fetch("http://localhost:8080/api/Blogposts");
 
   if (!response.ok) {
     throw new Error("Blogposts konden niet worden geladen.");
@@ -10,7 +10,7 @@ export async function getBlogposts() {
 
 export async function getBlogpost(id) {
   const response = await fetch(
-    `http://localhost:5249/api/Blogposts/${id}`
+    `http://localhost:8080/api/Blogposts/${id}`
   );
 
   if (response.status === 404) {
@@ -24,7 +24,7 @@ export async function getBlogpost(id) {
   return response.json();
 }
 export async function createBlogpost(blogpost) {
-  const response = await fetch("http://localhost:5249/api/Blogposts", {
+  const response = await fetch("http://localhost:8080/api/Blogposts", {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
@@ -49,7 +49,7 @@ export async function createBlogpost(blogpost) {
 }
 export async function updateBlogpost(id, blogpost) {
   const response = await fetch(
-    `http://localhost:5249/api/Blogposts/${id}`,
+    `http://localhost:8080/api/Blogposts/${id}`,
     {
       method: "PUT",
       headers: {
@@ -79,7 +79,7 @@ export async function updateBlogpost(id, blogpost) {
 
 export async function deleteBlogpost(id) {
   const response = await fetch(
-    `http://localhost:5249/api/Blogposts/${id}`,
+    `http://localhost:8080/api/Blogposts/${id}`,
     {
       method: "DELETE",
       credentials: "include",

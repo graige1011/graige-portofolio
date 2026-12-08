@@ -30,7 +30,10 @@ builder.Services.AddCors(options =>
     options.AddPolicy("ReactApp", policy =>
     {
         policy
-            .WithOrigins("http://localhost:5173")
+            .WithOrigins(
+    "http://localhost:5173",
+    "http://localhost:3000"
+)
             .AllowAnyHeader()
             .AllowAnyMethod()
             .AllowCredentials();
@@ -67,8 +70,17 @@ app.MapControllers();
 // Create the required roles when the API starts.
 using (var scope = app.Services.CreateScope())
 {
+    var services = scope.ServiceProvider;
+
+    // Apply EF Core migrations first.
+    var db =
+        services.GetRequiredService<AppDbContext>();
+
+    await db.Database.MigrateAsync();
+
+    // Create required Identity roles.
     var roleManager =
-        scope.ServiceProvider.GetRequiredService<RoleManager<IdentityRole>>();
+        services.GetRequiredService<RoleManager<IdentityRole>>();
 
     string[] roles =
     {
@@ -81,7 +93,9 @@ using (var scope = app.Services.CreateScope())
     {
         if (!await roleManager.RoleExistsAsync(role))
         {
-            await roleManager.CreateAsync(new IdentityRole(role));
+            await roleManager.CreateAsync(
+                new IdentityRole(role)
+            );
         }
     }
 }

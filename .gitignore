@@ -2,3 +2,5 @@
 # .NET build output
 **/bin/
 **/obj/
+
+.env

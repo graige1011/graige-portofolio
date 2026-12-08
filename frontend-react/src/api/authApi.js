@@ -1,4 +1,4 @@
-const API_URL = "http://localhost:5249/api/Auth";
+const API_URL = "http://localhost:8080/api/Auth";
 
 export async function register(email, password) {
   const response = await fetch(`${API_URL}/register`, {
