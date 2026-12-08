@@ -21,7 +21,7 @@
   </ItemGroup>
 
   <ItemGroup>
-    <ProjectReference Include="..\graigeportfolioapi\GraigePortfolioApi.csproj" />
+    <ProjectReference Include="..\GraigePortfolioApi\GraigePortfolioApi.csproj" />
   </ItemGroup>
 
 </Project>

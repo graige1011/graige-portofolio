@@ -73,10 +73,13 @@ using (var scope = app.Services.CreateScope())
     var services = scope.ServiceProvider;
 
     // Apply EF Core migrations first.
-    var db =
-        services.GetRequiredService<AppDbContext>();
+   var db =
+    services.GetRequiredService<AppDbContext>();
 
+if (!app.Environment.IsEnvironment("Testing"))
+{
     await db.Database.MigrateAsync();
+}
 
     // Create required Identity roles.
     var roleManager =
