@@ -1,5 +1,7 @@
 using GraigePortfolioApi.Data;
 using GraigePortfolioApi.Services;
+using Microsoft.AspNetCore.Antiforgery;
+using Microsoft.AspNetCore.HttpOverrides;
 using Microsoft.AspNetCore.Identity;
 using Microsoft.EntityFrameworkCore;
 
@@ -21,26 +23,57 @@ builder.Services
     .AddEntityFrameworkStores<AppDbContext>()
     .AddDefaultTokenProviders();
 
+// Authentication cookie
+builder.Services.ConfigureApplicationCookie(options =>
+{
+    options.Cookie.HttpOnly = true;
+    options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+    options.Cookie.SameSite = SameSiteMode.None;
+});
+
+// CSRF / Antiforgery
+builder.Services.AddAntiforgery(options =>
+{
+    options.HeaderName = "X-CSRF-TOKEN";
+
+    options.Cookie.Name = "XSRF-TOKEN";
+    options.Cookie.HttpOnly = true;
+    options.Cookie.SecurePolicy = CookieSecurePolicy.Always;
+    options.Cookie.SameSite = SameSiteMode.None;
+});
+
+// Forwarded headers for Azure Container Apps
+builder.Services.Configure<ForwardedHeadersOptions>(options =>
+{
+    options.ForwardedHeaders =
+        ForwardedHeaders.XForwardedFor |
+        ForwardedHeaders.XForwardedProto;
+
+    options.KnownNetworks.Clear();
+    options.KnownProxies.Clear();
+});
+
 // Authorization
 builder.Services.AddAuthorization();
 
-// CORS for React frontend
+// CORS
 builder.Services.AddCors(options =>
 {
     options.AddPolicy("ReactApp", policy =>
     {
         policy
             .WithOrigins(
-    "http://localhost:5173",
-    "http://localhost:3000"
-)
+                "http://localhost:5173",
+                "http://localhost:3000",
+                "https://graige-portfolio-frontend.graywater-ca9741cc.francecentral.azurecontainerapps.io"
+            )
             .AllowAnyHeader()
             .AllowAnyMethod()
             .AllowCredentials();
     });
 });
 
-// Existing services
+// Services
 builder.Services.AddScoped<ProjectService>();
 builder.Services.AddScoped<BlogpostService>();
 
@@ -50,38 +83,53 @@ builder.Services.AddSwaggerGen();
 
 var app = builder.Build();
 
+// Azure HTTPS forwarding
+app.UseForwardedHeaders();
+
 // Swagger
 app.UseSwagger();
 app.UseSwaggerUI();
 
+// HTTPS
 app.UseHttpsRedirection();
 
-// Allow React frontend to call the API
+// CORS
 app.UseCors("ReactApp");
 
-// Authentication checks who the user is.
+// Authentication / Authorization
 app.UseAuthentication();
-
-// Authorization checks what the user is allowed to do.
 app.UseAuthorization();
 
+// CSRF token endpoint
+app.MapGet(
+    "/api/antiforgery/token",
+    (IAntiforgery antiforgery, HttpContext context) =>
+    {
+        var tokens = antiforgery.GetAndStoreTokens(context);
+
+        return Results.Ok(new
+        {
+            token = tokens.RequestToken
+        });
+    }
+);
+
+// Controllers
 app.MapControllers();
 
-// Create the required roles when the API starts.
+// Database migrations + roles
 using (var scope = app.Services.CreateScope())
 {
     var services = scope.ServiceProvider;
 
-    // Apply EF Core migrations first.
-   var db =
-    services.GetRequiredService<AppDbContext>();
+    var db =
+        services.GetRequiredService<AppDbContext>();
 
-if (!app.Environment.IsEnvironment("Testing"))
-{
-    await db.Database.MigrateAsync();
-}
+    if (!app.Environment.IsEnvironment("Testing"))
+    {
+        await db.Database.MigrateAsync();
+    }
 
-    // Create required Identity roles.
     var roleManager =
         services.GetRequiredService<RoleManager<IdentityRole>>();
 

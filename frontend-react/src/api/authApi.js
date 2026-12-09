@@ -1,4 +1,5 @@
-const API_URL = "http://localhost:8080/api/Auth";
+const API_URL =
+  "https://graige-portfolio-api.graywater-ca9741cc.francecentral.azurecontainerapps.io/api/Auth";
 
 export async function register(email, password) {
   const response = await fetch(`${API_URL}/register`, {

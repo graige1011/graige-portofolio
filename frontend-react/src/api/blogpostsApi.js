@@ -1,5 +1,10 @@
+import { getCsrfToken } from "./csrfApi";
+
+const API_URL =
+  "https://graige-portfolio-api.graywater-ca9741cc.francecentral.azurecontainerapps.io/api/Blogposts";
+
 export async function getBlogposts() {
-  const response = await fetch("http://localhost:8080/api/Blogposts");
+  const response = await fetch(API_URL);
 
   if (!response.ok) {
     throw new Error("Blogposts konden niet worden geladen.");
@@ -9,9 +14,7 @@ export async function getBlogposts() {
 }
 
 export async function getBlogpost(id) {
-  const response = await fetch(
-    `http://localhost:8080/api/Blogposts/${id}`
-  );
+  const response = await fetch(`${API_URL}/${id}`);
 
   if (response.status === 404) {
     return null;
@@ -23,11 +26,15 @@ export async function getBlogpost(id) {
 
   return response.json();
 }
+
 export async function createBlogpost(blogpost) {
-  const response = await fetch("http://localhost:8080/api/Blogposts", {
+  const csrfToken = await getCsrfToken();
+
+  const response = await fetch(API_URL, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
+      "X-CSRF-TOKEN": csrfToken,
     },
     credentials: "include",
     body: JSON.stringify(blogpost),
@@ -47,18 +54,19 @@ export async function createBlogpost(blogpost) {
 
   return response.json();
 }
+
 export async function updateBlogpost(id, blogpost) {
-  const response = await fetch(
-    `http://localhost:8080/api/Blogposts/${id}`,
-    {
-      method: "PUT",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      credentials: "include",
-      body: JSON.stringify(blogpost),
-    }
-  );
+  const csrfToken = await getCsrfToken();
+
+  const response = await fetch(`${API_URL}/${id}`, {
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/json",
+      "X-CSRF-TOKEN": csrfToken,
+    },
+    credentials: "include",
+    body: JSON.stringify(blogpost),
+  });
 
   if (response.status === 401) {
     throw new Error("Je moet ingelogd zijn.");
@@ -78,13 +86,15 @@ export async function updateBlogpost(id, blogpost) {
 }
 
 export async function deleteBlogpost(id) {
-  const response = await fetch(
-    `http://localhost:8080/api/Blogposts/${id}`,
-    {
-      method: "DELETE",
-      credentials: "include",
-    }
-  );
+  const csrfToken = await getCsrfToken();
+
+  const response = await fetch(`${API_URL}/${id}`, {
+    method: "DELETE",
+    headers: {
+      "X-CSRF-TOKEN": csrfToken,
+    },
+    credentials: "include",
+  });
 
   if (response.status === 401) {
     throw new Error("Je moet ingelogd zijn.");

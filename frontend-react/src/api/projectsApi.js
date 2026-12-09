@@ -1,5 +1,10 @@
+import { getCsrfToken } from "./csrfApi";
+
+const API_URL =
+  "https://graige-portfolio-api.graywater-ca9741cc.francecentral.azurecontainerapps.io/api/Projects";
+
 export async function getProjects() {
-  const response = await fetch("http://localhost:8080/api/Projects");
+  const response = await fetch(API_URL);
 
   if (!response.ok) {
     throw new Error("Projects konden niet worden geladen.");
@@ -9,9 +14,7 @@ export async function getProjects() {
 }
 
 export async function getProject(id) {
-  const response = await fetch(
-    `http://localhost:8080/api/Projects/${id}`
-  );
+  const response = await fetch(`${API_URL}/${id}`);
 
   if (response.status === 404) {
     return null;
@@ -25,10 +28,13 @@ export async function getProject(id) {
 }
 
 export async function createProject(project) {
-  const response = await fetch("http://localhost:8080/api/Projects", {
+  const csrfToken = await getCsrfToken();
+
+  const response = await fetch(API_URL, {
     method: "POST",
     headers: {
       "Content-Type": "application/json",
+      "X-CSRF-TOKEN": csrfToken,
     },
     credentials: "include",
     body: JSON.stringify(project),
@@ -48,18 +54,19 @@ export async function createProject(project) {
 
   return response.json();
 }
+
 export async function updateProject(id, project) {
-  const response = await fetch(
-    `http://localhost:8080/api/Projects/${id}`,
-    {
-      method: "PUT",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      credentials: "include",
-      body: JSON.stringify(project),
-    }
-  );
+  const csrfToken = await getCsrfToken();
+
+  const response = await fetch(`${API_URL}/${id}`, {
+    method: "PUT",
+    headers: {
+      "Content-Type": "application/json",
+      "X-CSRF-TOKEN": csrfToken,
+    },
+    credentials: "include",
+    body: JSON.stringify(project),
+  });
 
   if (response.status === 401) {
     throw new Error("Je moet ingelogd zijn.");
@@ -79,13 +86,15 @@ export async function updateProject(id, project) {
 }
 
 export async function deleteProject(id) {
-  const response = await fetch(
-    `http://localhost:8080/api/Projects/${id}`,
-    {
-      method: "DELETE",
-      credentials: "include",
-    }
-  );
+  const csrfToken = await getCsrfToken();
+
+  const response = await fetch(`${API_URL}/${id}`, {
+    method: "DELETE",
+    headers: {
+      "X-CSRF-TOKEN": csrfToken,
+    },
+    credentials: "include",
+  });
 
   if (response.status === 401) {
     throw new Error("Je moet ingelogd zijn.");

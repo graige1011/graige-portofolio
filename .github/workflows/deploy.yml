@@ -1,4 +1,4 @@
-name: Build and Test
+name: Build Test and Deploy
 
 on:
   push:
@@ -7,7 +7,7 @@ on:
   workflow_dispatch:
 
 jobs:
-  test-and-build:
+  build-test-deploy:
     runs-on: ubuntu-latest
 
     steps:
@@ -37,3 +37,47 @@ jobs:
       - name: Build frontend
         working-directory: frontend-react
         run: npm run build
+
+      - name: Azure login
+        uses: azure/login@v3
+        with:
+          creds: ${{ secrets.AZURE_CREDENTIALS }}
+
+      - name: Login to Azure Container Registry
+        run: az acr login --name graige21032122acr
+
+      - name: Build backend image
+        run: |
+          docker build \
+            -t graige21032122acr.azurecr.io/graige-portfolio-api:${{ github.sha }} \
+            ./backend/graigeportfolioapi
+
+      - name: Push backend image
+        run: |
+          docker push \
+            graige21032122acr.azurecr.io/graige-portfolio-api:${{ github.sha }}
+
+      - name: Build frontend image
+        run: |
+          docker build \
+            -t graige21032122acr.azurecr.io/graige-portfolio-frontend:${{ github.sha }} \
+            ./frontend-react
+
+      - name: Push frontend image
+        run: |
+          docker push \
+            graige21032122acr.azurecr.io/graige-portfolio-frontend:${{ github.sha }}
+
+      - name: Update backend Container App
+        run: |
+          az containerapp update \
+            --name graige-portfolio-api \
+            --resource-group graige-portfolio-fr-rg \
+            --image graige21032122acr.azurecr.io/graige-portfolio-api:${{ github.sha }}
+
+      - name: Update frontend Container App
+        run: |
+          az containerapp update \
+            --name graige-portfolio-frontend \
+            --resource-group graige-portfolio-fr-rg \
+            --image graige21032122acr.azurecr.io/graige-portfolio-frontend:${{ github.sha }}

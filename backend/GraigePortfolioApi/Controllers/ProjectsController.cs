@@ -36,6 +36,7 @@ public class ProjectsController : ControllerBase
     }
 
     [Authorize(Roles = "Editor,Admin")]
+    [AutoValidateAntiforgeryToken]
     [HttpPost]
     public async Task<ActionResult<ProjectDto>> Create(ProjectCreateDto dto)
     {
@@ -47,8 +48,9 @@ public class ProjectsController : ControllerBase
             createdProject
         );
     }
-    
+
     [Authorize(Roles = "Editor,Admin")]
+    [AutoValidateAntiforgeryToken]
     [HttpPut("{id}")]
     public async Task<IActionResult> Update(int id, ProjectUpdateDto dto)
     {
@@ -63,6 +65,7 @@ public class ProjectsController : ControllerBase
     }
 
     [Authorize(Roles = "Editor,Admin")]
+    [AutoValidateAntiforgeryToken]
     [HttpDelete("{id}")]
     public async Task<IActionResult> Delete(int id)
     {
